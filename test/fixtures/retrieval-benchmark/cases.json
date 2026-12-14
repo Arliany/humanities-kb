@@ -1,0 +1,19 @@
+{
+  "description": "检索基准问题集：相关项、易混淆项与人工标注依据。confusable 仅用于误命中统计，不计入相关。",
+  "cases": [
+    { "id": "c1", "category": "中文同义改写", "query": "人的自主与自我立法在哲学里叫什么", "relevant": ["d_subjectivity"], "confusable": ["d_subjectivation", "d_intersubjectivity"], "note": "问的是主体性，不是主体化或主体间性" },
+    { "id": "c2", "category": "近义概念辨析", "query": "权力与话语如何把个体塑造成某种主体", "relevant": ["d_subjectivation", "d_foucault_power"], "confusable": ["d_subjectivity"], "note": "主体化/权力塑造，不是主体性根据" },
+    { "id": "c3", "category": "中文同义改写", "query": "为什么越努力反而越疲惫", "relevant": ["d_achievement_subject", "d_burnout"], "confusable": [], "note": "功绩主体与倦怠" },
+    { "id": "c4", "category": "作者限定与修正", "query": "韩炳哲如何区分孤独的倦怠与治愈的倦怠", "relevant": ["d_burnout"], "confusable": ["d_achievement_subject"], "note": "倦怠的两种形态" },
+    { "id": "c5", "category": "竞争观点", "query": "艺术自主性是不是对社会的逃避", "relevant": ["d_adorno_aesthetics"], "confusable": ["d_heidegger_art"], "note": "阿多诺的否定性与自主性" },
+    { "id": "c6", "category": "精确引文", "query": "真理自行设置入作品", "relevant": ["d_heidegger_art"], "confusable": ["d_adorno_aesthetics"], "note": "林中路原句" },
+    { "id": "c7", "category": "英文检索", "query": "negative capability uncertainties mysteries doubts", "relevant": ["d_negative_capability"], "confusable": [], "note": "济慈原文关键词" },
+    { "id": "c8", "category": "跨语言检索", "query": "负能力 消极能力 悬置判断", "relevant": ["d_negative_capability"], "confusable": ["d_subjectivity"], "note": "中文问英文材料，需语义向量" },
+    { "id": "c9", "category": "多书比较", "query": "文学研究应该只看作品内部还是也看社会历史", "relevant": ["d_literary_theory"], "confusable": ["d_close_reading"], "note": "韦勒克内部/外部研究" },
+    { "id": "c10", "category": "近义概念辨析", "query": "通过时间表和空间分配训练身体的技术", "relevant": ["d_discipline"], "confusable": ["d_biopower"], "note": "规训" },
+    { "id": "c11", "category": "近义概念辨析", "query": "治理人口出生率与健康的权力形态", "relevant": ["d_biopower"], "confusable": ["d_discipline"], "note": "生命权力" },
+    { "id": "c12", "category": "方法问题", "query": "逐句分析文本语言而不先套理论的阅读方法", "relevant": ["d_close_reading"], "confusable": ["d_literary_theory"], "note": "细读" },
+    { "id": "c13", "category": "译名与谱系", "query": "Ereignis 的本有与事件译名分歧", "relevant": ["d_ereignis"], "confusable": ["d_heidegger_art"], "note": "译名之争" },
+    { "id": "c14", "category": "无材料问题", "query": "量子色动力学的渐近自由与夸克禁闭如何统一", "relevant": [], "confusable": [], "note": "知识库没有人文社科之外的材料，应报缺口" }
+  ]
+}

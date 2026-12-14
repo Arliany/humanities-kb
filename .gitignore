@@ -1,0 +1,50 @@
+# ============================================================
+# humanities-kb · 版本库卫生规则
+#
+# 原则只有一句：本机产生的、属于你的、属于第三方的，一律不进仓库。
+# 改这个文件之前，先读 docs/发布前安全审查-2026-12-14.md
+# ============================================================
+
+# --- 1. 本机运行产物：大、且夹带绝对路径与日志 ---
+tmp/
+backups/
+# reports：只留顶层的 .md 工程说明（README 引用了它们）；
+# 子目录里的 json 日志与截图含本机路径、书籍原文片段，一律不进库。
+reports/*
+!reports/*.md
+*.tgz
+*.log
+*.tmp
+*.bak
+
+# --- 2. 知识库实数据：书籍原文、卡片、OCR 产物、索引 ---
+#     真身在 ../humanities-kb-live，永远不进任何仓库（版权 + 隐私）
+humanities-kb-live/
+sources/
+cards/
+indexes/
+**/*.sqlite
+**/*.sqlite-shm
+**/*.sqlite-wal
+**/hkb.sqlite*
+
+# --- 3. 凭据：任何形式的 key 都不许入库 ---
+.credentials*
+**/.credentials*
+config/panel.json
+**/panel.json
+**/credentials*.json
+.env
+.env.*
+
+# --- 4. 系统与编辑器噪音 ---
+node_modules/
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+
+# --- 5. 本机专用启动参数（含本机 node.exe 路径）---
+start-panel.local.cmd

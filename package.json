@@ -1,0 +1,52 @@
+{
+  "name": "humanities-kb",
+  "version": "2.0.4",
+  "description": "人文社科深度阅读与知识库 2.0：MLF 元学习基础认知操作系统、NLCF/TLCM 三层语言理解、整体—局部双向阅读、可审批的正式方法治理、TLCM 观察台。本地 OCR + DeepSeek 文本校正。",
+  "license": "MIT",
+  "author": "Lingyu <lingyupoi@163.com>",
+  "keywords": [
+    "deepseek-harness",
+    "dsh-plugin",
+    "humanities",
+    "knowledge-base",
+    "close-reading",
+    "pdf",
+    "ocr"
+  ],
+  "private": true,
+  "type": "module",
+  "main": "./index.js",
+  "scripts": {
+    "test": "node scripts/run-tests.mjs",
+    "check": "node scripts/run-tests.mjs --only self-check,panel-ui-check,panel-api-check,ocr-job-check"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "lib",
+    "panel",
+    "vendor",
+    "config-templates",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=22.19.0",
+    "dsh": ">=0.2.2-0 <0.3.0"
+  },
+  "dsh": {
+    "manifestVersion": 1,
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true
+    }
+  }
+}

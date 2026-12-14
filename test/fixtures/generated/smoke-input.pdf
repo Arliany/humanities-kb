@@ -1,0 +1,71 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R 5 0 R] /Count 2 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 6 0 R >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 7 0 R >>
+endobj
+6 0 obj
+<< /Length 528 >>
+stream
+BT
+/F1 12 Tf
+72 740 Td
+(Chapter One  Meaning and Context) Tj
+0 -16 Td
+(This chapter asks how meaning is generated in use rather than in isolation.) Tj
+0 -16 Td
+(The first section defines the problem. The second section introduces an objection:) Tj
+0 -16 Td
+(if every definition depends on an undefined background, then definition alone) Tj
+0 -16 Td
+(cannot explain understanding. The chapter treats the circle as a condition of) Tj
+0 -16 Td
+(reading, not as a defect, and leaves one premise unresolved for later chapters.) Tj
+ET
+endstream
+endobj
+7 0 obj
+<< /Length 518 >>
+stream
+BT
+/F1 12 Tf
+72 740 Td
+(Chapter Two  Evidence and Limits) Tj
+0 -16 Td
+(The second chapter connects the argument to evidence. It distinguishes what the) Tj
+0 -16 Td
+(text states, what the author claims, and what an interpreter infers. A close) Tj
+0 -16 Td
+(reading of the final paragraph shows how spatial expressions make an abstract) Tj
+0 -16 Td
+(difficulty perceptible. The note records the unresolved tension and asks for a) Tj
+0 -16 Td
+(comparison with later chapters before treating the reading as settled.) Tj
+ET
+endstream
+endobj
+xref
+0 8
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000121 00000 n 
+0000000247 00000 n 
+0000000317 00000 n 
+0000000443 00000 n 
+0000001022 00000 n 
+trailer
+<< /Size 8 /Root 1 0 R >>
+startxref
+1591
+%%EOF

@@ -1,0 +1,167 @@
+/**
+ * Model providers for automatic learning.
+ *
+ * Three routes, one contract: `chat(prompt, options) -> reply text`.
+ *  - `ollama`  : local models via /api/chat (works offline, no key);
+ *  - `openai`  : any OpenAI-compatible endpoint (DeepSeek API, LM Studio, vLLM …);
+ *  - `dsh`     : the DeepSeek account route the Harness itself provides (inside DSH only).
+ *
+ * Embedding-only models (bge-m3, nomic-embed-text) are reported but flagged
+ * `chat: false`: sending a learning prompt to them returns vectors, not JSON.
+ *
+ * @module humanities-kb/lib/learn/providers
+ */
+
+/** Providers the worker can address. */
+export const PROVIDERS = Object.freeze(['ollama', 'openai', 'dsh'])
+
+/** Pull the first JSON object out of a reply that may contain prose or fences. */
+export function extractJson(text) {
+  const raw = String(text ?? '').replace(/```(?:json)?/gi, '').trim()
+  const start = raw.indexOf('{')
+  const end = raw.lastIndexOf('}')
+  if (start < 0 || end <= start) return undefined
+  try {
+    return JSON.parse(raw.slice(start, end + 1))
+  } catch {
+    return undefined
+  }
+}
+
+/** Heuristic: models whose names say "embed" are embedding-only. */
+function looksEmbedding(name) {
+  return /embed|bge|gte|e5[-_:]|nomic-embed/i.test(String(name ?? ''))
+}
+
+/**
+ * List installed Ollama models with a chat/embedding split.
+ * @param {string} endpoint e.g. http://127.0.0.1:11434
+ */
+export async function listOllamaModels(endpoint = 'http://127.0.0.1:11434') {
+  const response = await fetch(`${endpoint}/api/tags`)
+  if (!response.ok) throw new Error(`ollama /api/tags HTTP ${response.status}`)
+  const payload = await response.json()
+  const models = []
+  for (const entry of payload.models ?? []) {
+    const name = String(entry.name ?? '')
+    if (name === '') continue
+    let chat = !looksEmbedding(name)
+    // Newer Ollama exposes capabilities; trust it when present.
+    try {
+      const show = await fetch(`${endpoint}/api/show`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ model: name }) })
+      if (show.ok) {
+        const detail = await show.json()
+        if (Array.isArray(detail.capabilities)) chat = detail.capabilities.includes('completion')
+      }
+    } catch {
+      // Keep the name heuristic.
+    }
+    models.push({ id: name, provider: 'ollama', chat, size: entry.size ?? null, family: entry.details?.family ?? null })
+  }
+  return models.sort((a, b) => Number(b.chat) - Number(a.chat) || a.id.localeCompare(b.id))
+}
+
+/** One Ollama chat call. `think:false` keeps reasoning models from returning empty content. */
+export async function chatOllama({ endpoint = 'http://127.0.0.1:11434', model }, prompt, options = {}) {
+  const send = async body => {
+    const controller = new AbortController()
+    const timer = setTimeout(() => controller.abort(), Number.isSafeInteger(options.timeoutMs) ? options.timeoutMs : 300000)
+    try {
+      return await fetch(`${endpoint}/api/chat`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: controller.signal })
+    } finally {
+      clearTimeout(timer)
+    }
+  }
+  const base = {
+    model,
+    stream: false,
+    format: 'json',
+    options: { temperature: options.temperature ?? 0.15, num_ctx: 16384, num_predict: Number.isSafeInteger(options.numPredict) ? options.numPredict : 3000 },
+    messages: [{ role: 'user', content: prompt }],
+  }
+  let response = await send({ ...base, think: false })
+  if (response.status === 400) response = await send(base)
+  if (!response.ok) throw new Error(`ollama HTTP ${response.status}`)
+  const payload = await response.json()
+  return String(payload?.message?.content ?? '')
+}
+
+/**
+ * One OpenAI-compatible chat call (DeepSeek API, LM Studio, vLLM …).
+ * @param {object} options `{ baseURL, apiKey, model, timeoutMs, jsonMode }`.
+ */
+export async function chatOpenAI(options, prompt, callOptions = {}) {
+  const baseURL = String(options.baseURL ?? '').replace(/\/+$/, '')
+  if (baseURL === '') throw new Error('云端模型缺少 baseURL')
+  if (String(options.apiKey ?? '') === '') throw new Error('云端模型缺少 API key')
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), Number.isSafeInteger(callOptions.timeoutMs) ? callOptions.timeoutMs : 300000)
+  try {
+    const body = {
+      model: options.model,
+      messages: [{ role: 'user', content: prompt }],
+      temperature: callOptions.temperature ?? 0.1,
+      max_tokens: Number.isSafeInteger(callOptions.numPredict) ? callOptions.numPredict : 3000,
+    }
+    // DeepSeek and most compatible servers accept this; a 400 retries without it.
+    const withJson = { ...body, response_format: { type: 'json_object' } }
+    const send = payload => fetch(`${baseURL}/chat/completions`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${options.apiKey}` },
+      body: JSON.stringify(payload),
+      signal: controller.signal,
+    })
+    let response = await send(withJson)
+    if (response.status === 400) response = await send(body)
+    if (!response.ok) {
+      const detail = await response.text().catch(() => '')
+      throw new Error(`云端模型 HTTP ${response.status}: ${detail.slice(0, 200)}`)
+    }
+    const payload = await response.json()
+    return String(payload?.choices?.[0]?.message?.content ?? '')
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
+/**
+ * Wrap the DSH LLM service (DeepSeek account route) as a chat function.
+ * @param {object} deps `{ llm }` from `ctx.get('llm')`.
+ * @param {object} route `{ provider, model }` e.g. deepseek-account / deepseek-flash.
+ */
+export function dshChat(deps, route) {
+  const llm = deps?.llm
+  if (llm === undefined || llm === null || typeof llm.stream !== 'function') {
+    throw new Error('当前宿主没有可用的 LLM 服务（ctx.llm），无法使用 DSH 账号模型')
+  }
+  return async (prompt, options = {}) => {
+    let text = ''
+    const stream = llm.stream({
+      provider: String(route?.provider ?? ''),
+      model: String(route?.model ?? ''),
+      system: options.system ?? '你只输出一个 JSON 对象，不要任何解释。',
+      messages: [{ role: 'user', content: [{ type: 'text', text: prompt }] }],
+      maxTokens: Number.isSafeInteger(options.numPredict) ? options.numPredict : 3000,
+      temperature: options.temperature ?? 0.1,
+    })
+    for await (const chunk of stream) {
+      if (chunk.type === 'text-delta') text += chunk.text
+      else if (chunk.type === 'finish' && chunk.reason?.kind === 'error') {
+        throw new Error(`DSH 模型调用失败：${chunk.reason.failure?.message ?? 'unknown'}`)
+      }
+    }
+    return text
+  }
+}
+
+/**
+ * Build a chat function from a provider spec.
+ * @param {object} spec `{ provider, model, endpoint?, baseURL?, apiKey?, llm? }`.
+ */
+export function buildChat(spec, deps = {}) {
+  const provider = String(spec?.provider ?? 'ollama')
+  if (provider === 'ollama') return prompt => chatOllama({ endpoint: spec?.endpoint, model: spec?.model }, prompt, spec)
+  if (provider === 'openai') return prompt => chatOpenAI(spec, prompt, spec)
+  if (provider === 'dsh') return dshChat(deps, { provider: spec?.routeProvider ?? spec?.provider, model: spec?.model })
+  throw new Error(`未知模型提供方：${provider}（允许 ${PROVIDERS.join(' / ')}）`)
+}

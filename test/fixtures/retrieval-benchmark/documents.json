@@ -1,0 +1,19 @@
+{
+  "description": "人文社科检索基准文档（测试夹具；不进入用户知识库）",
+  "documents": [
+    { "id": "d_subjectivity", "type": "concept", "title": "主体性", "text": "主体性指现代哲学中自我作为认识与行动根据的地位：人被视为能够自主设定目的、承担责任的主体。它与被动接受规定相对，强调自我立法与反思能力。主体性不等于自我中心，也不等于社会角色的总和。" },
+    { "id": "d_subjectivation", "type": "concept", "title": "主体化", "text": "主体化是福柯意义上的过程：权力、话语与制度把个体塑造成特定类型的主体。主体化强调主体不是既有的，而是在规训、 confession 与治理实践中被生产出来。它与主体性不同：后者追问主体的根据，前者追问主体如何被构成。" },
+    { "id": "d_intersubjectivity", "type": "concept", "title": "主体间性", "text": "主体间性指自我与他者之间的交互构成关系：意义与承认在主体之间生成，而不是由孤立主体独自给出。它既不同于主体性（单个主体的根据），也不同于主体化（被权力构成），强调相互理解与承认的结构。" },
+    { "id": "d_achievement_subject", "type": "concept", "title": "功绩主体", "text": "功绩主体是韩炳哲使用的概念：现代人把外部绩效要求内化为自我要求，不断自我施压、自我剥削。功绩主体看似自由，实则把自己当作可优化、可提升的项目，最终导向过劳与抑郁。" },
+    { "id": "d_burnout", "type": "concept", "title": "倦怠", "text": "倦怠在功绩社会语境中指一种持续的疲惫：它不是免疫反应，而是过量肯定性导致的精神枯竭。韩炳哲区分孤独的倦怠与治愈性的倦怠，后者保留与他者相遇的可能。" },
+    { "id": "d_discipline", "type": "concept", "title": "规训", "text": "规训通过时间表、空间分配、持续监视与规范化裁决训练身体，使行为变得可预测、可管理。学校、军营、工厂与监狱是规训的典型场所；规训社会以禁令和训练为核心。" },
+    { "id": "d_biopower", "type": "concept", "title": "生命权力", "text": "生命权力是福柯后期概念：权力不再只以禁令和死亡威胁运作，而是管理人口的生命过程，如出生率、健康、寿命与治理。它关注群体层面的调节，而规训关注个体身体。" },
+    { "id": "d_close_reading", "type": "concept", "title": "细读", "text": "细读是一种阅读方法：放慢速度，逐句分析文本的用词、句法、语气、结构与矛盾，不急于用外部理论解释。它要求回到文本本身的复杂性，并保留无法被单一框架消化的细节。" },
+    { "id": "d_literary_theory", "type": "concept", "title": "文学理论的内部研究与外部研究", "text": "韦勒克与沃伦区分内部研究与外部研究：前者关注作品的语言、结构、体裁与文学性，后者讨论作品与社会、作者、思想史的关系。二者不是互斥，但把外部解释当作唯一根据会取消文学研究的对象。" },
+    { "id": "d_adorno_aesthetics", "type": "concept", "title": "阿多诺的美学理论", "text": "阿多诺认为艺术在晚期资本主义中处于悖论位置：艺术既拒绝被工具理性同化，又无法完全脱离社会。艺术自主性不是逃避，而是以形式上的不妥协保存否定性；文化工业则把艺术变成可消费的同一性产品。" },
+    { "id": "d_heidegger_art", "type": "concept", "title": "林中路：艺术与真理", "text": "海德格尔在《林中路》中讨论艺术作品的起源：艺术不是审美体验的对象，而是真理自行设置入作品的发生方式。作品开显一个世界，同时把大地保持在遮蔽之中；艺术的本质因此与存在之真理相关。" },
+    { "id": "d_negative_capability", "type": "concept", "title": "Negative capability", "text": "Keats describes negative capability as the capacity to remain in uncertainties, mysteries and doubts without any irritable reaching after fact and reason. It is a poetic disposition, not a lack of knowledge: the poet lets contradictory impressions coexist." },
+    { "id": "d_ereignis", "type": "concept", "title": "Ereignis 的译名之争", "text": "海德格尔的 Ereignis 常译作「本有」「事件」或「发生」。译名分歧不只是用词问题：不同译法把它理解为存在史的事件、归属结构或本己化过程，进而影响对后期海德格尔的整体解释。" },
+    { "id": "d_foucault_power", "type": "concept", "title": "福柯：权力与主体的塑造", "text": "福柯不把权力理解为某个人占有的东西，而理解为关系性的、生产性的网络。权力通过话语、制度与自我技术塑造主体；抵抗并非权力之外，而是与权力共生的可能性。" }
+  ]
+}

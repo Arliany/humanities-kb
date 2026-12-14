@@ -1,0 +1,24 @@
+# 统一换行：仓库里一律 LF，Windows 检出时按需要转换。
+# 目的：别人在 Mac/Linux 上克隆下来不会因为 CRLF 出现整文件 diff。
+* text=auto eol=lf
+
+*.js    text
+*.mjs   text
+*.json  text
+*.md    text
+*.yml   text
+*.yaml  text
+*.css   text
+*.html  text
+
+# Windows 专用脚本保持 CRLF，避免 cmd.exe 解析异常
+*.cmd   text eol=crlf
+*.ps1   text eol=crlf
+
+# 二进制：不做任何文本转换
+*.dll   binary
+*.pdf   binary
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.docx  binary
