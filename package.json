@@ -6,11 +6,11 @@
   "author": "Lingyu <lingyupoi@163.com>",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/lingyupoi/humanities-kb.git"
+    "url": "git+https://github.com/Arliany/humanities-kb.git"
   },
-  "homepage": "https://github.com/lingyupoi/humanities-kb#readme",
+  "homepage": "https://github.com/Arliany/humanities-kb#readme",
   "bugs": {
-    "url": "https://github.com/lingyupoi/humanities-kb/issues"
+    "url": "https://github.com/Arliany/humanities-kb/issues"
   },
   "keywords": [
     "deepseek-harness",

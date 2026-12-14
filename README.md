@@ -23,7 +23,7 @@
 
 1. 已装 DeepSeek Harness（0.2.x）与 Node ≥ 22.19；
 2. 把本仓库放到一个**用户目录**（不要放 `C:\Program Files`，插件要写索引）：
-   `git clone https://github.com/lingyupoi/humanities-kb.git`
+   `git clone https://github.com/Arliany/humanities-kb.git`
    —— 没有 Git 就在仓库页点 `Code → Download ZIP` 解压到同处；
 3. 在 DSH profile 的 `package.json` 依赖里加一行
    `"humanities-kb": "link:C:/Users/<你的用户名>/humanities-kb"`，重启 DSH；
