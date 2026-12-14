@@ -15,7 +15,7 @@
 | 发布前安全自检 | ✅ 通过，0 阻断项（报告见 `docs/发布前安全审查-2026-12-14.md`） |
 | 书籍数据、卡片、索引、API Key | ✅ 全部不在仓库里 |
 | GitHub 账号 | ✅ Arliany（已 API 核验） |
-| 远程仓库地址 | ✅ 已指向 `https://github.com/Arliany/humanities-kb.git` |
+| 远程仓库地址 | ⏳ 待发布：目前**有意不设** remote——有 remote 时 GitHub Desktop 不显示「Publish repository」，只会报仓库不存在；发布后它会自动设成 `https://github.com/Arliany/humanities-kb.git` |
 | 提交 / 推送拦截钩子 | ✅ 已装（`.githooks`），实测能拦住带密钥的提交 |
 | 从本机推送到 GitHub | ⬜ 待你点「Publish」 |
 | 发布 v2.0.4 版本页（Release） | ⬜ 待你点「Publish release」 |
