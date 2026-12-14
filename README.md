@@ -17,11 +17,20 @@
 - **问**：`hkb_ask` 在任何会话里向知识库提问，只依据检索到的证据作答；证据不足就报缺口，不用模型记忆补全。
 - **迁**：导出 zip，换机器合并导入；冲突有报告，不静默覆盖。
 
-**安装**
+**安装（别人拿到这个仓库后怎么装）**
 
-1. 已装 DeepSeek Harness，Node ≥ 22.19；
-2. 在 DSH profile 的 `package.json` 依赖里加一行 `"humanities-kb": "link:<本仓库绝对路径>"`，重启 DSH；
-3. 刷新 DSH 页面，屏幕右缘出现「知识库」侧栏；或直接打开 `http://127.0.0.1:7860`。
+> 目前仅支持 **Windows**：OCR 用系统自带识别引擎，向量扩展是 win-x64。
+
+1. 已装 DeepSeek Harness（0.2.x）与 Node ≥ 22.19；
+2. 把本仓库放到一个**用户目录**（不要放 `C:\Program Files`，插件要写索引）：
+   `git clone https://github.com/lingyupoi/humanities-kb.git`
+   —— 没有 Git 就在仓库页点 `Code → Download ZIP` 解压到同处；
+3. 在 DSH profile 的 `package.json` 依赖里加一行
+   `"humanities-kb": "link:C:/Users/<你的用户名>/humanities-kb"`，重启 DSH；
+4. 刷新 DSH 页面，屏幕右缘出现「知识库」侧栏；或直接打开 `http://127.0.0.1:7860`。
+
+不需要 `npm install`（没有运行时依赖）。逐步说明、常见失败与卸载见
+[docs/安装与分享.md](docs/安装与分享.md)。
 
 **安全**
 

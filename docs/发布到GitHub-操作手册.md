@@ -14,7 +14,9 @@
 | 许可证 / 安全策略 / 更新日志 / 贡献说明 | ✅ 已写好（`LICENSE`、`SECURITY.md`、`CHANGELOG.md`、`CONTRIBUTING.md`） |
 | 发布前安全自检 | ✅ 通过，0 阻断项（报告见 `docs/发布前安全审查-2026-12-14.md`） |
 | 书籍数据、卡片、索引、API Key | ✅ 全部不在仓库里 |
-| GitHub 账号 | ⬜ 待你注册 |
+| GitHub 账号 | ✅ lingyupoi |
+| 远程仓库地址 | ✅ 已指向 `https://github.com/lingyupoi/humanities-kb.git` |
+| 提交 / 推送拦截钩子 | ✅ 已装（`.githooks`），实测能拦住带密钥的提交 |
 | 从本机推送到 GitHub | ⬜ 待你点「Publish」 |
 | 发布 v2.0.4 版本页（Release） | ⬜ 待你点「Publish release」 |
 
@@ -53,7 +55,7 @@
    验证器应用（Microsoft Authenticator / Google Authenticator）扫码。
    **把恢复码抄在纸上收好**——手机丢了就靠它。
 
-> 注册完，把用户名告诉我（或者你自己在手册里把 `<你的用户名>` 替换掉）。
+> 注册完，把用户名告诉我（或者你自己在手册里把 `lingyupoi` 替换掉）。
 > 我会把仓库的远程地址、`package.json` 里的主页字段一次配好。
 
 ---
@@ -62,8 +64,7 @@
 
 GitHub Desktop 是 GitHub 官方的图形客户端。你不用敲命令，它替你管提交和推送。
 
-**安装**：本机已通过 winget 自动安装（若桌面没有出现，见下面的"装不上怎么办"）。
-也可以直接下载：<https://desktop.github.com/> → 双击安装 → 完成。
+**安装**：你已经装好了 GitHub Desktop（我试过用 winget 替你自动装，卡在下载，已中止；没装就点 <https://desktop.github.com/>，双击安装即可）。
 
 **登录**：
 
@@ -91,7 +92,7 @@ GitHub Desktop 是 GitHub 官方的图形客户端。你不用敲命令，它替
    - **Keep this code private**：**取消勾选**（你要公开）
 6. 点 **`Publish repository`**，等进度条走完。
 
-**验收信号**：打开 `https://github.com/<你的用户名>/humanities-kb`，能看到 README、
+**验收信号**：打开 `https://github.com/lingyupoi/humanities-kb`，能看到 README、
 LICENSE、704 个文件，以及一次提交。看不到 `tmp/`、`reports/` 子目录、任何 `.sqlite`——这就对了。
 
 > 如果 GitHub 上出现了 `tmp/` 或 `docs/` 以外的杂项，先别慌，也不要自己删仓库。
@@ -103,7 +104,7 @@ LICENSE、704 个文件，以及一次提交。看不到 `tmp/`、`reports/` 子
 
 "Release"是给这一版盖戳的告示页，别人下载、引用都看它。
 
-1. 打开 `https://github.com/<你的用户名>/humanities-kb/releases/new`
+1. 打开 `https://github.com/lingyupoi/humanities-kb/releases/new`
 2. **Choose a tag** → 输入 `v2.0.4` → 点 `Create new tag: v2.0.4 on publish`
 3. **Target**：`main`
 4. **Release title**：`v2.0.4 · 首次公开发布`
@@ -163,6 +164,17 @@ LICENSE、704 个文件，以及一次提交。看不到 `tmp/`、`reports/` 子
 
 一次全部打勾，再点 Push。
 
+**另外，仓库里已经装好两道自动闸门**（`.githooks/`，不需要你操作）：
+
+- 每次**提交**：只查你这次改动的文件，几秒出结果，含密钥就拒绝提交；
+- 每次**推送**：把整个版本库再扫一遍，过了才允许发往 GitHub。
+
+所以哪怕你忘了双击 `check-release.cmd`，带 `ghp_`、`sk-`、`.env`、`panel.json`、
+书籍数据的内容也推不出去。它只认 `git` 和 `grep`，GitHub Desktop 自带的环境就能跑。
+
+万一被拦：按提示把文件撤出暂存区（`git restore --staged 文件名`），确认没泄漏再提交。
+确属测试样本、要强制放行，才用 `git commit --no-verify`——那一步等于明知故犯。
+
 ---
 
 ## 8. 出了事怎么办
@@ -200,8 +212,8 @@ cd "C:/Users/lenovo/Documents/deepseek-harness/default-workspace/humanities-kb"
 # 先自检
 node scripts/preflight-release.mjs
 
-# 关联远程仓库（把 <你的用户名> 换成真实的）
-git remote add origin https://github.com/<你的用户名>/humanities-kb.git
+# 关联远程仓库（把 lingyupoi 换成真实的）
+git remote add origin https://github.com/lingyupoi/humanities-kb.git
 
 # 首次推送；浏览器会弹出登录窗口，授权即可
 git push -u origin main
@@ -222,8 +234,8 @@ git push
 
 ```text
 仓库位置   C:\Users\lenovo\Documents\deepseek-harness\default-workspace\humanities-kb
-网页地址   https://github.com/<你的用户名>/humanities-kb
-发版页     https://github.com/<你的用户名>/humanities-kb/releases
+网页地址   https://github.com/lingyupoi/humanities-kb
+发版页     https://github.com/lingyupoi/humanities-kb/releases
 
 发布前     双击 check-release.cmd → 看到"结论：通过"
 提交       GitHub Desktop 左下角 Summary 写一句 → Commit to main

@@ -4,6 +4,14 @@
   "description": "人文社科深度阅读与知识库 2.0：MLF 元学习基础认知操作系统、NLCF/TLCM 三层语言理解、整体—局部双向阅读、可审批的正式方法治理、TLCM 观察台。本地 OCR + DeepSeek 文本校正。",
   "license": "MIT",
   "author": "Lingyu <lingyupoi@163.com>",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lingyupoi/humanities-kb.git"
+  },
+  "homepage": "https://github.com/lingyupoi/humanities-kb#readme",
+  "bugs": {
+    "url": "https://github.com/lingyupoi/humanities-kb/issues"
+  },
   "keywords": [
     "deepseek-harness",
     "dsh-plugin",

@@ -1,0 +1,5 @@
+#!/bin/sh
+# 每次提交前拦截：密钥、私钥、不该入库的路径、超大文件。
+# 只查本次要提交的文件，秒级完成。
+here=$(dirname "$0")
+exec "$here/check-secrets.sh" staged

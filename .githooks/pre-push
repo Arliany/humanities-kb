@@ -1,0 +1,5 @@
+#!/bin/sh
+# 每次推送前全库复查：把已经进库的东西再扫一遍。
+# 这是最后一道闸门——过了它，内容才会离开本机。
+here=$(dirname "$0")
+exec "$here/check-secrets.sh" all

@@ -41,6 +41,15 @@ node scripts/run-tests.mjs --only self-check,panel-api-check   # 单套
 
 ## 改代码的纪律
 
+0. **先装提交钩子**（一次性，每个克隆都要做）：
+
+   ```bash
+   git config core.hooksPath .githooks
+   ```
+
+   之后每次 `git commit` / `git push` 都会自动拦下密钥、私钥、`.env`、`panel.json`、
+   书籍数据与超大文件。GitHub Desktop 里点提交同样生效。
+
 1. **数据不许入库**。书籍、卡片、`indexes/*.sqlite`、`panel.json` 都在 `.gitignore` 里，
    不要用 `git add -f` 强推。推之前跑 `node scripts/preflight-release.mjs`。
 2. **写权限只有两个入口**：章节正文写入必须走 `withChapterSourceLock` + `writeChapterBody`
