@@ -6,9 +6,10 @@
  * export) happens inside a tool call, so loading the plugin cannot slow the host
  * down or touch the disk.
  *
- * Tool visibility: with `toolScope: preset` (the default) the tools are visible
- * only in sessions that selected the `humanities` Agent preset. That keeps a
- * fifteen-tool surface out of unrelated coding sessions.
+ * Tool visibility: with `toolScope: preset` (the default) the root row registers
+ * only `GLOBAL_TOOLS`, while a companion row inside the `humanities` preset
+ * registers the rest in that preset's DSH 0.3 tool scope. (DSH 0.3 removed the
+ * old `ctx.tools.register(tool, { when })` visibility predicate.)
  *
  * @module humanities-kb
  */
@@ -92,11 +93,30 @@ const TIMEOUTS = {
 /** Tools every session may call, regardless of agent preset. */
 const GLOBAL_TOOLS = new Set(['hkb_ask'])
 
+/** Last normalized host-row config, shared with the preset-scoped companion row. */
+let activeConfig = null
+
 export function apply(ctx, rawConfig) {
+  // DSH 0.3 scopes tools by the registering plugin's context. The preset's
+  // `hkb-tools` row mounts this same package inside the humanities preset
+  // scope and registers the full surface there.
+  if (rawConfig?.presetToolsOnly === true) {
+    const active = activeConfig ?? normalizeConfig(rawConfig)
+    if (active.toolScope !== 'preset') return
+    for (const definition of buildTools({ ctx, config: active })) {
+      ctx.tools.register({
+        ...definition,
+        timeoutMs: TIMEOUTS[definition.name] ?? TIMEOUTS.default,
+        isConcurrencySafe: () => READ_ONLY.has(definition.name),
+      })
+    }
+    return
+  }
+
   const config = normalizeConfig(rawConfig)
+  activeConfig = config
   const plugin = { ctx, config }
   const definitions = buildTools(plugin)
-  const options = config.toolScope === 'preset' ? { when: presetGate(ctx, 'humanities') } : undefined
 
   // One plugin instance binds exactly one library. The panel, the tools and the
   // learning worker all read this binding, so no entry point can drift to another
@@ -126,16 +146,13 @@ export function apply(ctx, rawConfig) {
 
   for (const definition of definitions) {
     // The knowledge-answer interface stays available in every session; the rest of
-    // the reading workflow remains scoped to the humanities preset.
-    const scoped = GLOBAL_TOOLS.has(definition.name) ? undefined : options
-    ctx.tools.register(
-      {
-        ...definition,
-        timeoutMs: TIMEOUTS[definition.name] ?? TIMEOUTS.default,
-        isConcurrencySafe: () => READ_ONLY.has(definition.name),
-      },
-      scoped,
-    )
+    // the reading workflow is registered inside the humanities preset scope.
+    if (config.toolScope === 'preset' && !GLOBAL_TOOLS.has(definition.name)) continue
+    ctx.tools.register({
+      ...definition,
+      timeoutMs: TIMEOUTS[definition.name] ?? TIMEOUTS.default,
+      isConcurrencySafe: () => READ_ONLY.has(definition.name),
+    })
   }
 
   // Start the management panel with the host, so the settings page has something to
@@ -199,28 +216,4 @@ async function startPanel(ctx, config, binding) {
   const { startPanelServer } = await import('./panel/server.mjs')
   const started = await startPanelServer({ kb: binding.root, port, rootSource: binding.source, skipProcessLock: true })
   if (typeof ctx.effect === 'function') ctx.effect(() => () => started.server.close())
-}
-
-/**
- * Build a step-time visibility predicate for one preset id.
- *
- * When the preset registry is unavailable (older host, or the session cannot be
- * resolved) the tools stay visible rather than disappearing: losing the whole
- * tool surface is a worse failure than showing it in an extra session.
- */
-function presetGate(ctx, presetId) {
-  return async context => {
-    try {
-      const service = typeof ctx.get === 'function' ? ctx.get('agentPresets') : ctx.agentPresets
-      if (service === undefined || service === null || typeof service.presetForSession !== 'function') return true
-      const session = context?.agent?.session
-      if (session === undefined) return true
-      // `await` is safe for a plain boolean and required if the host exposes an
-      // async lookup; without it a Promise never equals the preset id and every
-      // tool would silently disappear.
-      return (await service.presetForSession(session)) === presetId
-    } catch {
-      return true
-    }
-  }
 }

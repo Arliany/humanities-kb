@@ -14,7 +14,7 @@
 - **读**：导入 PDF，自动分章；影印本先本地 OCR 解锁，再逐章精读。
 - **存**：五类卡片（概念 / 论证 / 细读 / 章节笔记 / 全书概览），每张带出处与页状态。
 - **核**：证据与主张分开存，认识论状态显式记录（已确证 / 未定 / 不可评估）；质量门只推进章节，不替你下结论。
-- **问**：`hkb_ask` 在任何会话里向知识库提问，只依据检索到的证据作答；证据不足就报缺口，不用模型记忆补全。
+- **问**：`hkb_ask` 在任何会话里向知识库提问。默认 `combined` 模式让知识库材料与模型推理协同分析，并严格区分 `[E#]` 证据、`[C#]` 主张、`[S#]` AI 工作性综合、`[INF#]` 推断与未核验的模型背景知识；需要严格只依据本库回答时用 `mode: "grounded"`，只查材料时用 `mode: "evidence"`。
 - **迁**：导出 zip，换机器合并导入；冲突有报告，不静默覆盖。
 
 **安装（别人拿到这个仓库后怎么装）**
@@ -87,15 +87,37 @@
 这个工具**不受 preset 限制**：任何会话都能调用（其余 `hkb_*` 仍只在「人文社科研究」preset 内可见）。
 
 ```
-hkb_ask { question: "功绩社会的倦怠是怎么形成的？" }
-hkb_ask { question: "…", synthesize: false }        # 只要证据与主张，不要模型答复
+hkb_ask { question: "王充如何解释命与幸偶的关系？" }                         # 默认 combined：知识库—模型协同推理
+hkb_ask { question: "…", mode: "grounded" }                                # 严格只依据本库证据回答
+hkb_ask { question: "…", mode: "evidence" }                                # 只检索证据/主张/整体观念，不调用模型
+hkb_ask { question: "…", synthesize: false }                               # 兼容旧用法：映射为 evidence
+hkb_ask { question: "…", synthesize: true }                                # 兼容旧用法：映射为 grounded
 ```
 
-一次调用完成：混合检索（全文 + 向量）→ 取回片段与来源 → 匹配相关主张（带类型、认识论状态、模态、不确定原因）→ 让模型**只依据这些证据**写出带引用编号（`[E1]`、`[C1]`）的答复。
+`mode` 三种取值与兼容规则：
 
-- 证据不足时明确返回 `gap` 并**不生成答复**，不会用模型记忆补全；
-- 主张状态为 `undetermined_*` / `not_assessable_*` 时必须如实转述，不能写成已结论；
-- 没有可用模型（`ctx.llm`）时退回「只返回证据与主张」。
+| 模式 | 行为 | 模型调用 |
+|---|---|---|
+| `combined`（默认） | 模型先理解问题并生成受限检索计划（问题类型、子问题、关键概念、最多 4 条扩展查询、分析重点）→ 原问题与扩展查询走同一套混合检索并去重融合 → 匹配主张与 HCE 观念 → 模型分层综合回答 | 规划 + 最终合成，含一次格式修复重试最多 3 次 |
+| `grounded` | 保留原有严格证据回答：只依据检索到的证据，无证据不调用模型；仍限制约 300 字 | 有证据时 1 次 |
+| `evidence` | 只执行检索、主张与观念匹配，`answer` 为 `null` | 0 次 |
+
+参数规则：显式 `mode` 优先级最高；旧参数 `synthesize:false` 映射为 `evidence`，`synthesize:true` 映射为 `grounded`；两者都不传时默认 `combined`。非法 `mode` 返回参数错误，不静默回退。
+
+`combined` 回答的来源标记协议：
+
+- `[E#]`：本地知识库原始证据（知识卡或章节原文），只能引用本次 `evidence[]` 中真实存在的编号；
+- `[C#]`：认识论主张记录，保留 `epistemic_status`、`modality`、`uncertainty_reason` 与 `claim_type`，`undetermined_*` / `not_assessable_*` / `disputed` 不得升格为已确证事实；
+- `[S#]`：HCE 整体观念（AI 工作性综合），不得写成作者原话或独立原文证据；只纳入主题相关的观念，泛词（如何/解释/关系/影响等）不再触发误召回；
+- `[INF#]`：模型基于现有材料或明确前提形成的推断，必须给出依据或前提；
+- **模型背景知识（本库未核验）**：模型自身知识，不得伪装成 `[E#]` / `[C#]` / `[S#]`，不得编造书目、页码或 DOI。
+
+返回包保留原有 `evidence`、`claims`、`conceptions`、`vector`、`fusion`、`weights`、`rerank`、`gap` 等字段，并增加 `answer_mode`、`planning_status`、`question_plan`、`retrieval_summary`、`reasoning_summary`、`model_knowledge_notice`、`model_calls` 等可追溯字段。模型输出中不存在的 `[E#]` / `[C#]` / `[S#]` 编号会被引用审计移除并记录在 `citation_audit` 中。
+
+- `combined` 即使本库无直接证据也可给出有条件的分析，但会明确标注“本库未提供直接证据”，且 `coverage` 为 `none`；`grounded` 在无证据时仍只报缺口、不调用模型；
+- 模型路由仍统一走 `resolveLearningRoute()`：面板选择优先，路由不可用时报错并保留检索结果，不静默换模型；
+- 没有可用模型路由时退回「只返回证据与主张」；
+- `hkb_ask` 始终只读：问题规划、推断与新概念只出现在回答里，不写入知识卡、主张、HCE 或 MLF 正式结构。
 
 ## 0.3 跨设备迁移
 
@@ -285,7 +307,7 @@ hkb_auto_learn { protocol_id: "linguistics", count: 1 }
 | 学习队列 | `hkb_learning` | queue 重建待学清单 · pause/resume · status |
 | 读与复核概念关系 | `hkb_relation` | list / get / review（写入仍用 `hkb_relation_save`） |
 | 对比两个图式版本 | `hkb_schema_compare` | 层级条目、关键关系、竞争解释的增删改 |
-| **任意会话提问** | `hkb_ask` | 检索 + 主张状态 + 只依据证据的带引用答复（全局可用，不受 preset 限制） |
+| **任意会话提问** | `hkb_ask` | 检索 + 主张状态 + 协同推理（默认 `combined`）/ 严格证据（`grounded`）/ 只检索（`evidence`）；全局可用，不受 preset 限制 |
 | **扫描本解锁** | `hkb_ocr_book` | 章节级 OCR：无文字层 → 正文 → 重建该章索引与向量，让扫描书可学习 |
 | 迁移后维护 | `hkb_maintenance` | relink 重关联原书 · reindex 重建索引 · dashboard 生成状态面板 |
 
@@ -625,7 +647,7 @@ node scripts/run-tests.mjs --only self-check,panel-ui-check,panel-api-check,ocr-
 
 单书档案默认走一次模型调用；当**渲染后的 prompt** 超过 `dossier_max_input_chars`（默认 20,000 字符）时自动切换为分层档案：章节片段 → 章节组 → 卷 → 根合并，每个节点单独测量、单独持久化（`book-dossier-parts.jsonl`），可断点续跑。判定依据是实测 prompt 长度，不是卡片数量。
 
-工作区位于 `<kb>/hce/corpus-synthesis/workspace/`（`current.json` + `versions/` + `feedback.jsonl`），运行报告位于 `<kb>/reports/hce/corpus-synthesis/runs/<run_id>/`。`hkb_ask` 会额外检索最多 3–5 条相关整体观念，并在回答中区分 `[E#]` 原文证据与 `[S#]` AI 综合观念。
+工作区位于 `<kb>/hce/corpus-synthesis/workspace/`（`current.json` + `versions/` + `feedback.jsonl`），运行报告位于 `<kb>/reports/hce/corpus-synthesis/runs/<run_id>/`。`hkb_ask` 会额外检索最多 3–5 条**主题相关**的整体观念（泛词过滤 + 标题/关键词加权 + 最低命中与主题阈值；不相关观念只进检索诊断，不进入回答上下文），并在回答中区分 `[E#]` 原文证据、`[C#]` 主张与 `[S#]` AI 工作性综合观念。
 
 完整用法、边界与回滚见 [`docs/ace-usage.md`](docs/ace-usage.md)；实施记录为内部工程报告，未随仓库发布。
 
