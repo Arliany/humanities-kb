@@ -21,7 +21,9 @@ if ! command -v grep >/dev/null 2>&1; then
   exit 0
 fi
 
-SECRET='sk-[A-Za-z0-9_-]{20,}|ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{10,}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY|eyJ[A-Za-z0-9_-]{15,}\.[A-Za-z0-9_-]{10,}'
+# `sk-` keys are only matched when not preceded by a word character, otherwise a
+# normal filename like `ask-coordinated-reasoning-check.mjs` is a false positive.
+SECRET='(^|[^A-Za-z0-9_-])sk-[A-Za-z0-9_-]{20,}|ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{10,}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY|eyJ[A-Za-z0-9_-]{15,}\.[A-Za-z0-9_-]{10,}'
 MAX_BYTES=5242880
 
 blocked_path() {
